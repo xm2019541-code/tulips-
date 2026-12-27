@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кнопка «открыть»</title>
+<style>body{margin:0;padding:24px;background:#14070f;color:#f3e6ee;font:17px system-ui}input,button{box-sizing:border-box;width:100%;padding:14px;margin:8px 0;border-radius:12px;border:0;font:inherit}button{background:#ec5a96;color:#fff}</style>
+</head><body>
+<p>1. Напишите своему боту /start.<br>2. Вставьте токен и нажмите кнопку.</p>
+<input id="t" type="password" placeholder="Токен от BotFather" autocomplete="off">
+<button id="b">Прислать кнопку «открыть»</button>
+<p id="s"></p>
+<script>
+const $=id=>document.getElementById(id);
+$('b').onclick=async()=>{
+  const api='https://api.telegram.org/bot'+$('t').value.trim()+'/';
+  const call=async(m,p)=>{const r=await fetch(api+m,p?{method:'POST',body:new URLSearchParams(p)}:undefined);const j=await r.json();if(!j.ok)throw new Error(j.description);return j.result};
+  try{
+    $('s').textContent='Отправляю…';
+    const ups=await call('getUpdates');
+    const msg=ups.map(u=>u.message).filter(m=>m&&m.chat.type==='private').pop();
+    if(!msg){$('s').textContent='Сначала напишите боту /start и нажмите ещё раз.';return}
+    const url=new URL('./',location.href).href;
+    await call('sendMessage',{chat_id:msg.chat.id,text:'🌷',reply_markup:JSON.stringify({inline_keyboard:[[{text:'открыть',web_app:{url}}]]})});
+    $('s').textContent='Готово! Кнопка в чате с ботом.';
+  }catch(e){$('s').textContent='Ошибка: '+e.message}
+};
+</script>
+</body></html>
